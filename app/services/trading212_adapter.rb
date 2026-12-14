@@ -28,11 +28,8 @@ class Trading212Adapter
       currency: equity_summary["currency"]
     }
     rescue Faraday::Error => e
-      if e.response[:status] == 401
-        "Invalid credentials in Trading212"
-      else
-        e.response
-      end
+      return "Invalid credentials in Trading212" if e.response&.dig(:status) == 401
+      raise
     end
   end
 end

@@ -27,21 +27,31 @@ class EtoroAdapter
     response = conn.get("/api/v1/trading/info/real/pnl")
     equity_summary = response.body["clientPortfolio"]
     rescue Faraday::Error => e
-      if e.response[:status] == 401
-        return "Invalid credentials"
-      else
-        return  e.response
-      end
-      end
+      return "Invalid credentials" if e.response&.dig(:status) == 401
+      raise
+    end
+
+    available_cash = calculate_available_cash(equity_summary)
+    total_investments = calculate_total_investments(equity_summary)
+    profit_loss = calculate_profit_loss(equity_summary)
 
     # return hash for eur_converter service
     {
-      total_balance: equity_summary["credit"],
-      available_cash: calculate_available_cash(equity_summary),
-      total_investments:  calculate_total_investments(equity_summary),
-      profit_loss: equity_summary["unrealizedPnL"],
+      total_balance: available_cash + total_investments + profit_loss,
+      available_cash: available_cash,
+      total_investments: total_investments,
+      profit_loss: profit_loss,
       currency: "USD" ## hardcoded Etoro has only USD
     }
+  end
+
+  ## formula "https://api-portal.etoro.com/guides/calculate-profit-loss"
+  def calculate_profit_loss(equity_summary)
+    mirrors = equity_summary["mirrors"]
+    positions = equity_summary["positions"] + mirrors.flat_map { |mirror| mirror["positions"] }
+
+    positions.sum { |position| position["unrealizedPnL"]["pnL"] } +
+      mirrors.sum { |mirror| mirror["closedPositionsNetProfit"] }
   end
 
   # calculate available cash

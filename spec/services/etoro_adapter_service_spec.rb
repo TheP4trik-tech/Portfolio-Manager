@@ -13,7 +13,7 @@ RSpec.describe EtoroAdapter, type: :service do
                                                                                                                                                        "clientPortfolio" => {
                                                                                                                                                          "credit" => 1000.0,
                                                                                                                                                          "unrealizedPnL" => 50.0,
-                                                                                                                                                         "positions" => [],
+                                                                                                                                                         "positions" => [ { "amount" => 200.0, "unrealizedPnL" => { "pnL" => 50.0 } } ],
                                                                                                                                                          "mirrors" => [],
                                                                                                                                                          "ordersForOpen" => [],
                                                                                                                                                          "orders" => [],
@@ -21,10 +21,10 @@ RSpec.describe EtoroAdapter, type: :service do
                                                                                                                                                        }
                                                                                                                                                      }.to_json, headers: { "Content-Type" => "application/json" })
     response = EtoroAdapter.new(user).call
-    expect(response[:total_balance]).to eq(1000.0)
+    expect(response[:total_balance]).to eq(1250.0)
     expect(response[:profit_loss]).to eq(50.0)
     expect(response[:available_cash]).to eq(1000.0)
-    expect(response[:total_investments]).to eq(0.0)
+    expect(response[:total_investments]).to eq(200.0)
   end
 
   it "unauthorized access" do
