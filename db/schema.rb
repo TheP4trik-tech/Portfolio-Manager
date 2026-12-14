@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_08_203006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_170000) do
   create_table "api_credentials", force: :cascade do |t|
     t.string "api_id"
     t.string "api_key"
@@ -32,6 +32,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_203006) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_cash_snapshots_on_user_id"
+  end
+
+  create_table "stock_analyses", force: :cascade do |t|
+    t.integer "stock_snapshot_id", null: false
+    t.string "status", default: "pending", null: false
+    t.json "sections", null: false
+    t.json "result"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stock_snapshot_id"], name: "index_stock_analyses_on_stock_snapshot_id"
   end
 
   create_table "stock_snapshots", force: :cascade do |t|
@@ -76,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_203006) do
 
   add_foreign_key "api_credentials", "users"
   add_foreign_key "cash_snapshots", "users"
+  add_foreign_key "stock_analyses", "stock_snapshots"
   add_foreign_key "stock_snapshots", "users"
   add_foreign_key "stocks", "stock_snapshots"
 end

@@ -1,0 +1,51 @@
+<% descriptions = {
+     "summary" => "Your portfolio in a few sentences",
+     "risks" => "What could hurt it the most",
+     "advice" => "How to improve the balance"
+   } %>
+<%= turbo_frame_tag "stock_analysis", class: "block" do %>
+  <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-5 space-y-4">
+    <div class="pb-3 border-b border-slate-800/60">
+      <h2 class="text-white text-sm font-semibold tracking-tight">AI Analysis</h2>
+      <p class="text-slate-400 font-mono text-xs mt-0.5">Choose at least one</p>
+    </div>
+
+    <% if analysis&.in_progress? %>
+      <div data-controller="frame-poll" role="status"
+           class="flex items-center gap-3 p-3.5 bg-slate-900/50 border border-slate-800/80 rounded-lg text-slate-400 font-mono text-xs">
+        <span class="loading loading-spinner loading-xs text-indigo-400"></span>
+        Analyzing your portfolio, this can take a minute or two
+      </div>
+    <% else %>
+      <%= form_with url: stock_analyses_path, class: "space-y-4",
+                    data: { controller: "require-one", action: "change->require-one#update" } do |f| %>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <% StockAnalysis::SECTIONS.each do |section| %>
+            <label class="flex items-center justify-between gap-3 p-3.5 bg-slate-900/50 border border-slate-800/80 rounded-lg hover:border-slate-700/80 transition-colors cursor-pointer">
+              <span>
+                <span class="block text-slate-200 text-xs font-semibold"><%= section.capitalize %></span>
+                <span class="block text-slate-400 font-mono text-[11px] mt-0.5"><%= descriptions[section] %></span>
+              </span>
+              <%= check_box_tag "sections[]", section, error.nil? && (analysis.nil? || analysis.sections.include?(section)),
+                                id: "sections_#{section}",
+                                class: "toggle toggle-sm bg-slate-800 border-slate-700 checked:bg-indigo-600 flex-shrink-0",
+                                data: { require_one_target: "option" } %>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="flex items-center justify-end gap-4">
+          <% if error %>
+            <p class="text-rose-400 font-mono text-[11px]" role="alert"><%= error %></p>
+          <% elsif analysis && !analysis.completed? %>
+            <p class="text-rose-400 font-mono text-[11px]" role="alert">The last analysis didn't finish. Please try again in a few minutes.</p>
+          <% end %>
+          <%= f.submit "Analyze", data: { require_one_target: "submit", turbo_submits_with: "Starting..." },
+                                  class: "btn btn-xs bg-indigo-600 hover:bg-indigo-500 text-white font-mono tracking-wider border-0 rounded-lg px-5 py-2 transition cursor-pointer flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" %>
+        </div>
+      <% end %>
+
+      <%= render "stock_analyses/result", analysis: analysis if analysis&.completed? && error.nil? %>
+    <% end %>
+  </div>
+<% end %>

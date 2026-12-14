@@ -9,6 +9,7 @@ Rails.application.routes.draw do
 
   resource :profiles, only: [ :show, :update, :destroy ]
   resources :stock_snapshots, only: [ :index ]
+  resources :stock_analyses, only: [ :create ]
   resources :cash_snapshots, only: [ :index ]
   get "/docs", to: "pages#docs"
   get "/demo", to: "pages#demo"
